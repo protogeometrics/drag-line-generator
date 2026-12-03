@@ -75,7 +75,7 @@ textarea,input[type=text]{font:400 14px/1.3 var(--f-body);color:var(--ink);backg
 <header>
   <a class="brand" href="https://protogeometrics.com">PROTOGEOMETRICS</a><span class="tag">We make hard parts. Exactly.</span>
   <h1>Drag Line Generator</h1>
-  <p class="lede">Fine-line art for a diamond drag engraver. Pick a pattern, fit it to your part, and save a DXF, an SVG or ready-to-prove G-code, in inches, with X0 Y0 at the center.</p>
+  <p class="lede">Fine-line art for a diamond drag engraver. Pick a pattern, fit it to your part, and save a DXF, an SVG or ready-to-prove G-code, in inches or millimeters, with X0 Y0 at the center.</p>
 </header>
 <main>
   <div class="rail">
@@ -102,7 +102,7 @@ textarea,input[type=text]{font:400 14px/1.3 var(--f-body);color:var(--ink);backg
         <label class="chk"><input type="checkbox" id="whole"> Whole shapes only, none cut off at the edges</label>
       </div>
       <div id="ctl" style="display:flex;flex-direction:column;gap:10px"></div>
-      <p class="note" id="ladnote" hidden>Columns, left to right: .002, .003, .004, .005, .006, .008, .010, .015 in pitch. Rows, top to bottom: 0°, 60°, 120°. Find the column where lines stop reading as lines.</p>
+      <p class="note" id="ladnote" hidden></p>
     </section>
     <section class="card" aria-label="Fill area">
       <h2>Fill area</h2>
@@ -133,10 +133,12 @@ textarea,input[type=text]{font:400 14px/1.3 var(--f-body);color:var(--ink);backg
     </section>
     <section class="card" aria-label="Box">
       <h2>Box</h2>
+      <div class="field"><label for="units">Units</label>
+        <select id="units"><option value="in">Inches</option><option value="mm">Millimeters</option></select></div>
       <div class="box">
-        <div><label for="bw">Width, in</label><input type="number" id="bw" value="5.2" min="0.5" max="40" step="0.1"></div>
-        <div><label for="bh">Height, in</label><input type="number" id="bh" value="3.4" min="0.5" max="40" step="0.1"></div>
-        <div><label for="inset">Edge inset, in</label><input type="number" id="inset" value="0" min="0" max="2" step="0.01"></div>
+        <div><label for="bw">Width, <span class="u">in</span></label><input type="number" id="bw" value="5.2" min="0.5" max="40" step="0.1"></div>
+        <div><label for="bh">Height, <span class="u">in</span></label><input type="number" id="bh" value="3.4" min="0.5" max="40" step="0.1"></div>
+        <div><label for="inset">Edge inset, <span class="u">in</span></label><input type="number" id="inset" value="0" min="0" max="2" step="0.01"></div>
       </div>
       <p class="note">If the box is the outside of the blank, add an inset so the tip never drops off an edge.</p>
     </section>
@@ -157,27 +159,29 @@ textarea,input[type=text]{font:400 14px/1.3 var(--f-body);color:var(--ink);backg
         <button id="cdxf" type="button">Copy DXF text</button>
         <label><input type="checkbox" id="border"> Add box outline on its own layer</label>
       </div>
-      <p id="status" role="status" aria-live="polite">Lines are on layer ENGRAVE, the center point on layer CENTER. Units are inches, origin at the center of the box.</p>
+      <p id="status" role="status" aria-live="polite"></p>
     </section>
     <section class="card" aria-label="G-code">
       <h2>G-code</h2>
+      <div class="field"><label for="gctl">Controller</label>
+        <select id="gctl"><option value="fanuc">Fanuc or Haas (machining center)</option><option value="plain">GRBL, Mach or LinuxCNC (hobby and router)</option></select></div>
       <div class="gg">
-        <div><label for="feed">Feed, in/min</label><input type="number" id="feed" value="60" min="5" max="400" step="5"></div>
+        <div><label for="feed">Feed, <span class="u">in</span>/min</label><input type="number" id="feed" value="60" min="5" max="400" step="5"></div>
         <div><label for="gz">Depth Z</label><input type="number" id="gz" value="-0.05" min="-0.25" max="0" step="0.005"></div>
         <div><label for="gf">Feed plane Z</label><input type="number" id="gf" value="0.1" min="0.005" max="2" step="0.01"></div>
         <div><label for="gs">Rapid plane Z</label><input type="number" id="gs" value="1" min="0.05" max="10" step="0.1"></div>
-        <div><label for="go">Program number O</label><input type="number" id="go" value="3131" min="1" max="9999" step="1"></div>
+        <div class="fan"><label for="go">Program number O</label><input type="number" id="go" value="3131" min="1" max="9999" step="1"></div>
         <div><label for="gname">Program name</label><input type="text" id="gname" value="DRAG ENGRAVE" maxlength="32" spellcheck="false"></div>
-        <div><label for="gt">Tool number T</label><input type="number" id="gt" value="0" min="0" max="99" step="1"></div>
-        <div><label for="gh">Height offset H</label><input type="number" id="gh" value="31" min="0" max="400" step="1"></div>
+        <div class="fan"><label for="gt">Tool number T</label><input type="number" id="gt" value="0" min="0" max="99" step="1"></div>
+        <div class="fan"><label for="gh">Height offset H</label><input type="number" id="gh" value="31" min="0" max="400" step="1"></div>
         <div><label for="gtol">Arc fit tolerance</label><input type="number" id="gtol" value="0.0004" min="0" max="0.005" step="0.0001"></div>
       </div>
       <div class="exp">
         <label><input type="checkbox" id="garc" checked> Fit arcs (G2/G3 with R)</label>
         <label><input type="checkbox" id="grev" checked> Cut each line in whichever direction is closer</label>
         <label><input type="checkbox" id="gtrav"> Lift to the rapid plane between lines</label>
-        <label><input type="checkbox" id="gori" checked> Orient and hold the spindle (M19)</label>
-        <label><input type="checkbox" id="gtrace" checked> Trace the boundary in the air at Z3. first, then M0</label>
+        <label class="fan"><input type="checkbox" id="gori" checked> Orient and hold the spindle (M19)</label>
+        <label><input type="checkbox" id="gtrace" checked> Trace the boundary in the air first, then stop at M0</label>
       </div>
       <div class="exp">
         <button class="primary" id="sgc" type="button">Save G-code</button>
@@ -185,7 +189,7 @@ textarea,input[type=text]{font:400 14px/1.3 var(--f-body);color:var(--ink);backg
         <label><input type="checkbox" id="ord"> Show cut order on the plate</label>
       </div>
       <p id="gstat" class="note" role="status" aria-live="polite"></p>
-      <p class="note">Writes Fanuc and Haas style G-code: O number, G54, G43 with an H offset, G2 and G3 with R, G28 home at the end, spindle off the whole time. Set the program number, tool and height offset to suit your machine. Other controls may need edits.</p>
+      <p class="note" id="gnote"></p>
     </section>
   </div>
 </main>
@@ -517,8 +521,8 @@ var DE=(function(){
     return o.join('\r\n');
   }
   function toSVG(paths,P){
-    var hw=P.W/2,hh=P.H/2,o=['<svg xmlns="http://www.w3.org/2000/svg" width="'+f(P.W)+'in" height="'+f(P.H)+'in" viewBox="'+f(-hw)+' '+f(-hh)+' '+f(P.W)+' '+f(P.H)+'">',
-      '<g id="engrave" fill="none" stroke="#000" stroke-width="0.002">'],d=[];
+    var hw=P.W/2,hh=P.H/2,o=['<svg xmlns="http://www.w3.org/2000/svg" width="'+f(P.W)+(P.unit||'in')+'" height="'+f(P.H)+(P.unit||'in')+'" viewBox="'+f(-hw)+' '+f(-hh)+' '+f(P.W)+' '+f(P.H)+'">',
+      '<g id="engrave" fill="none" stroke="#000" stroke-width="'+(P.unit==='mm'?'0.05':'0.002')+'">'],d=[];
     for(var i=0;i<paths.length;i++){
       var pl=paths[i],s='M'+f(pl[0][0])+' '+f(-pl[0][1]);
       for(var j=1;j<pl.length;j++)s+='L'+f(pl[j][0])+' '+f(-pl[j][1]);
@@ -526,8 +530,8 @@ var DE=(function(){
       if(d.length===500||i===paths.length-1){o.push('<path d="'+d.join('')+'"/>');d=[];}
     }
     o.push('</g>');
-    if(P.border)o.push('<rect id="border" x="'+f(-hw)+'" y="'+f(-hh)+'" width="'+f(P.W)+'" height="'+f(P.H)+'" fill="none" stroke="#090" stroke-width="0.002"/>');
-    o.push('<circle id="center" cx="0" cy="0" r="0.001" fill="#f00"/>','</svg>','');
+    if(P.border)o.push('<rect id="border" x="'+f(-hw)+'" y="'+f(-hh)+'" width="'+f(P.W)+'" height="'+f(P.H)+'" fill="none" stroke="#090" stroke-width="'+(P.unit==='mm'?'0.05':'0.002')+'"/>');
+    o.push('<circle id="center" cx="0" cy="0" r="'+(P.unit==='mm'?'0.025':'0.001')+'" fill="#f00"/>','</svg>','');
     return o.join('\n');
   }
   var CT=null;
@@ -627,41 +631,49 @@ var DE=(function(){
     }
     return mv;
   }
-  function gnum(n){var s=n.toFixed(4).replace(/0+$/,'');if(s==='0.'||s==='-0.')return '0';return s.replace(/^(-?)0\./,'$1.');}
+  function gnum(n,dec){var s=n.toFixed(dec==null?4:dec).replace(/0+$/,'');if(s==='0.'||s==='-0.')return '0';return s.replace(/^(-?)0\./,'$1.');}
+  function pnum(n,dec){var s=String(+n.toFixed(dec==null?4:dec));return s==='-0'?'0':s;}
   function toGcode(paths,P,G){
+    var k=G.mm?25.4:1,dec=G.mm?3:4,plain=G.flavor==='plain',sp=plain?' ':'';
+    var N=function(v){return plain?pnum(v*k,dec):gnum(v*k,dec);};
     var seq=order(paths,G.rev),o=[],mode='',first=true,arcs=0,lin=0,lifts=0,rap=0,cut=0,px=0,py=0;
-    var trav=G.travelSafe?G.safe:G.feedZ,zs=gnum(G.safe),zf=gnum(G.feedZ),zd=gnum(G.depth),zt=gnum(trav);
-    function blk(g,w){o.push((g!==mode?g:'')+w);mode=g;}
-    o.push('%','O'+G.onum,'','('+(G.name||'DRAG ENGRAVE')+')','('+String(P.pattern).toUpperCase()+' '+gnum(P.W)+' X '+gnum(P.H)+')','M0','T'+G.tool+' M6','M0','','G0 G90 G54 X0Y0','M0','');
-    if(G.trace){
-      var bx=gnum(P.W/2-P.inset),by=gnum(P.H/2-P.inset),nbx=gnum(-(P.W/2-P.inset)),nby=gnum(-(P.H/2-P.inset));
-      o.push('(BOUNDARY CHECK IN THE AIR)','G43Z3.H'+G.h,'G0X'+nbx+'Y'+nby,'G1X'+bx+'F'+gnum(G.feed),'Y'+by,'X'+nbx,'Y'+nby,'M0','');
+    var trav=G.travelSafe?G.safe:G.feedZ,zs=N(G.safe),zf=N(G.feedZ),zd=N(G.depth),zt=N(trav),F='F'+N(G.feed),ug=G.mm?'G21':'G20';
+    function blk(g,w){o.push((g!==mode?g+sp:'')+w);mode=g;}
+    var bx=N(P.W/2-P.inset),by=N(P.H/2-P.inset),nbx=N(-(P.W/2-P.inset)),nby=N(-(P.H/2-P.inset));
+    var title='('+(G.name||'DRAG ENGRAVE')+')',sub='('+String(P.pattern).toUpperCase()+' '+pnum(P.W*k,dec)+' X '+pnum(P.H*k,dec)+(G.mm?' MM':' INCH')+')';
+    if(plain){
+      o.push(title,sub,'(ZERO X AND Y AT THE CENTER AND Z ON TOP OF THE PART. SPINDLE OFF.)',ug+' G90 G17 G94','G54','G0 Z'+zs,'');
+      if(G.trace)o.push('(BOUNDARY CHECK IN THE AIR)','G0 X'+nbx+' Y'+nby,'G1 X'+bx+' '+F,'Y'+by,'X'+nbx,'Y'+nby,'G0 X0 Y0','M0','');
+    }else{
+      o.push('%','O'+G.onum,'',title,sub,ug,'M0','T'+G.tool+' M6','M0','','G0 G90 G54 X0Y0','M0','');
+      if(G.trace)o.push('(BOUNDARY CHECK IN THE AIR)','G43Z'+N(3)+'H'+G.h,'G0X'+nbx+'Y'+nby,'G1X'+bx+F,'Y'+by,'X'+nbx,'Y'+nby,'M0','');
+      o.push('N'+G.onum,'G40');
+      if(G.orient)o.push('M19');
+      o.push('G0G90G54X0Y0','G43Z'+N(3)+'H'+G.h,'Z'+zs,'');
     }
-    o.push('N'+G.onum,'G40');
-    if(G.orient)o.push('M19');
-    o.push('G0G90G54X0Y0','G43Z3.H'+G.h,'Z'+zs,'');
     for(var q=0;q<seq.length;q++){
       var pl=paths[seq[q].i],pts=seq[q].rev?pl.slice().reverse():pl,L=0;
-      for(var k=1;k<pts.length;k++)L+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+      for(var c=1;c<pts.length;c++)L+=Math.hypot(pts[c][0]-pts[c-1][0],pts[c][1]-pts[c-1][1]);
       if(L<.0005)continue;
-      var cx=gnum(pts[0][0]),cy=gnum(pts[0][1]),mv=fit(pts,G.arcs?G.tol:0),body=[];
+      var cx=N(pts[0][0]),cy=N(pts[0][1]),mv=fit(pts,G.arcs?G.tol:0),body=[];
       for(var m=0;m<mv.length;m++){
-        var e=mv[m],ex=gnum(e.x),ey=gnum(e.y);if(ex===cx&&ey===cy)continue;
-        if(e.a)body.push([e.ccw?'G3':'G2','X'+ex+'Y'+ey+'R'+gnum(e.r)]);
-        else body.push(['G1',(ex!==cx?'X'+ex:'')+(ey!==cy?'Y'+ey:'')]);
+        var e=mv[m],ex=N(e.x),ey=N(e.y);if(ex===cx&&ey===cy)continue;
+        if(e.a)body.push([e.ccw?'G3':'G2','X'+ex+sp+'Y'+ey+sp+'R'+N(e.r)]);
+        else body.push(['G1',(ex!==cx?'X'+ex:'')+(ex!==cx&&ey!==cy?sp:'')+(ey!==cy?'Y'+ey:'')]);
         cx=ex;cy=ey;
       }
       if(!body.length)continue;
       rap+=Math.hypot(pts[0][0]-px,pts[0][1]-py);
-      blk('G0','X'+gnum(pts[0][0])+'Y'+gnum(pts[0][1]));
+      blk('G0','X'+N(pts[0][0])+sp+'Y'+N(pts[0][1]));
       if(first||G.travelSafe)blk('G0','Z'+zf);
-      blk('G1','Z'+zd+(first?'F'+gnum(G.feed):''));first=false;
+      blk('G1','Z'+zd+(first?sp+F:''));first=false;
       for(m=0;m<body.length;m++){blk(body[m][0],body[m][1]);if(body[m][0]==='G1')lin++;else arcs++;}
       blk('G0','Z'+zt);
       lifts++;cut+=L;px=pts[pts.length-1][0];py=pts[pts.length-1][1];
     }
     if(!G.travelSafe)blk('G0','Z'+zs);
-    o.push('','M0','G40 G80','G91 G28 Z0','G28 Y0','G90','M30','%','');
+    if(plain)o.push('G0 X0 Y0','M2','');
+    else o.push('','M0','G40 G80','G91 G28 Z0','G28 Y0','G90','M30','%','');
     var text=o.join('\r\n');
     var min=cut/G.feed+lifts*(G.feedZ-G.depth)/G.feed+(rap+lifts*((trav-G.depth)+(trav-G.feedZ)))/300;
     return {text:text,blocks:o.length,bytes:text.length,arcs:arcs,lines:lin,lifts:lifts,cut:cut,rapid:rap,minutes:min};
@@ -709,18 +721,21 @@ if(typeof module!=='undefined')module.exports=DE;
     ['Pacifico (script)','400',"Pacifico,'Segoe Script',cursive"],['Segoe Script','700',"'Segoe Script','Brush Script MT',cursive"],['Another installed font','700','']];
   FONTS.forEach(function(f,i){var o=document.createElement('option');o.value=i;o.textContent=f[0];$('tfont').appendChild(o);});
   var shape=[],lowres=false,view={sc:1,cw:1,ch:1},tbox={w:0,h:0},mcv=document.createElement('canvas');
+  var unit='in',MM=25.4;
+  var LEN={bw:[.1,1],bh:[.1,1],inset:[.01,.5],feed:[5,100],gz:[.005,.05],gf:[.01,.5],gs:[.1,5],gtol:[.0001,.005]};
+  function rd(c,v){return c.unit===' in'&&unit==='mm'?(v*MM).toFixed(Math.max(0,c.dec-1))+' mm':v.toFixed(c.dec)+c.unit;}
   function mkrow(c,box){
     var r=document.createElement('div');r.className='row';r.id='row-'+c.id;
     var l=document.createElement('label');l.htmlFor=c.id;l.textContent=c.label;
     var o=document.createElement('output');o.id=c.id+'v';
     var i=document.createElement('input');i.type='range';i.id=c.id;i.min=c.min;i.max=c.max;i.step=c.step;i.value=c.val;
-    i.addEventListener('input',function(){o.textContent=(+i.value).toFixed(c.dec)+c.unit;regen();});
-    o.textContent=c.val.toFixed(c.dec)+c.unit;
+    i.addEventListener('input',function(){o.textContent=rd(c,+i.value);regen();});
+    o.textContent=rd(c,c.val);
     r.appendChild(l);r.appendChild(o);r.appendChild(i);box.appendChild(r);
   }
   CTL.forEach(function(c){mkrow(c,$('ctl'));});
   TCTL.forEach(function(c){mkrow(c,$('tctl'));});
-  function setv(id,v){var c=TCTL.filter(function(x){return x.id===id;})[0],i=$(id);i.value=v;$(id+'v').textContent=(+i.value).toFixed(c.dec)+c.unit;}
+  function setv(id,v){var c=TCTL.filter(function(x){return x.id===id;})[0],i=$(id);i.value=v;$(id+'v').textContent=rd(c,+i.value);}
   function sync(){
     PAT.forEach(function(p){$('pat-'+p[0]).setAttribute('aria-pressed',p[0]===pattern);});
     CTL.forEach(function(c){$('row-'+c.id).hidden=c.on.indexOf(pattern)<0;});
@@ -792,7 +807,30 @@ if(typeof module!=='undefined')module.exports=DE;
     c.setTransform(1,0,0,1,0,0);
     return M;
   }
-  function num(id,lo,hi,d){var v=parseFloat($(id).value);if(!isFinite(v))v=d;return Math.max(lo,Math.min(hi,v));}
+  function num(id,lo,hi,d){var v=parseFloat($(id).value);if(!isFinite(v))v=d;else if(LEN[id]&&unit==='mm')v/=MM;return Math.max(lo,Math.min(hi,v));}
+  function setUnit(u){
+    if(u!=='mm')u='in';
+    if(u!==unit){
+      Object.keys(LEN).forEach(function(id){
+        var e=$(id),v=parseFloat(e.value),f=u==='mm'?MM:1/MM;
+        if(isFinite(v))e.value=u==='mm'?+(v*MM).toFixed(3):+(v/MM).toFixed(4);
+        e.min=+(parseFloat(e.min)*f).toFixed(4);e.max=+(parseFloat(e.max)*f).toFixed(4);e.step=LEN[id][u==='mm'?1:0];
+      });
+      unit=u;
+    }
+    $('units').value=u;
+    document.querySelectorAll('.u').forEach(function(x){x.textContent=u;});
+    CTL.concat(TCTL).forEach(function(c){$(c.id+'v').textContent=rd(c,+$(c.id).value);});
+    notes();
+  }
+  function notes(){
+    var mm=unit==='mm',plain=$('gctl').value==='plain';
+    $('ladnote').textContent='Columns, left to right: '+DE.LADDER.map(function(p){return mm?(p*MM).toFixed(2):String(p).replace(/^0/,'');}).join(', ')+(mm?' mm':' in')+' pitch. Rows, top to bottom: 0°, 60°, 120°. Find the column where lines stop reading as lines.';
+    $('status').textContent='Lines are on layer ENGRAVE, the center point on layer CENTER. Units are '+(mm?'millimeters':'inches')+', origin at the center of the box.';
+    $('gnote').textContent=plain?'Writes plain G-code for hobby controllers: no program number, tool change, height offset or homing moves, and arcs as G2 and G3 with R. Before you run it, zero X and Y at the center of the box and Z on the top of the part. The spindle stays off.'
+      :'Writes Fanuc and Haas style G-code: O number, G54, G43 with an H offset, G2 and G3 with R, G28 home at the end, spindle off the whole time. Set the program number, tool and height offset to suit your machine. Other controls may need edits.';
+    document.querySelectorAll('.fan').forEach(function(x){x.hidden=plain;});
+  }
   function params(){
     var P={pattern:pattern,whole:$('whole').checked,tiling:$('tiling').value,scheme:$('scheme').value,W:num('bw',.5,40,5.2),H:num('bh',.5,40,3.4),inset:num('inset',0,2,0),border:$('border').checked};
     CTL.forEach(function(c){P[c.id]=+$(c.id).value;});
@@ -813,13 +851,13 @@ if(typeof module!=='undefined')module.exports=DE;
   }
   function tile(v,l){var d=document.createElement('div');d.className='stat';var b=document.createElement('b');b.textContent=v;var s=document.createElement('span');s.textContent=l;d.appendChild(b);d.appendChild(s);return d;}
   function readout(P){
-    var feed=num('feed',5,400,60),min=st.length/feed,bytes=st.bytes,S=$('stats');
+    var feed=num('feed',5,400,60),min=st.length/feed,bytes=st.bytes,S=$('stats'),mm=unit==='mm';
     var t=min>=60?Math.floor(min/60)+' h '+Math.round(min%60)+' min':min>=1?Math.round(min)+' min':Math.round(min*60)+' s';
     S.textContent='';
     S.appendChild(tile(st.entities.toLocaleString(),'lines and curves'));
     S.appendChild(tile(st.vertices.toLocaleString(),'points'));
-    S.appendChild(tile(st.length>=120?(st.length/12).toFixed(0)+' ft':st.length.toFixed(0)+' in','engraved length'));
-    S.appendChild(tile(t,'cutting time at '+feed+' in/min'));
+    S.appendChild(tile(mm?(st.length*.0254).toFixed(1)+' m':st.length>=120?(st.length/12).toFixed(0)+' ft':st.length.toFixed(0)+' in','engraved length'));
+    S.appendChild(tile(t,'cutting time at '+(mm?Math.round(feed*MM)+' mm/min':Math.round(feed)+' in/min')));
     S.appendChild(tile(bytes>=1e6?(bytes/1e6).toFixed(1)+' MB':Math.max(1,Math.round(bytes/1e3))+' kB','DXF size, about'));
     var w=$('warn'),msg='';
     if(st.entities===0)msg='Nothing fits. Check the box size and inset.';
@@ -867,12 +905,12 @@ if(typeof module!=='undefined')module.exports=DE;
   function gopts(){
     var safe=num('gs',.05,10,1),fz=Math.min(num('gf',.005,2,.1),safe);
     return {name:$('gname').value.toUpperCase().replace(/[^A-Z0-9 .\-]/g,'').trim(),feed:num('feed',5,400,60),depth:num('gz',-.25,0,-.05),feedZ:fz,safe:safe,onum:Math.round(num('go',1,9999,3131)),tool:Math.round(num('gt',0,99,0)),h:Math.round(num('gh',0,400,31)),
-      tol:num('gtol',0,.005,.0004),arcs:$('garc').checked&&num('gtol',0,.005,.0004)>0,rev:$('grev').checked,travelSafe:$('gtrav').checked,orient:$('gori').checked,trace:$('gtrace').checked};
+      tol:num('gtol',0,.005,.0004),arcs:$('garc').checked&&num('gtol',0,.005,.0004)>0,rev:$('grev').checked,travelSafe:$('gtrav').checked,orient:$('gori').checked,trace:$('gtrace').checked,mm:unit==='mm',flavor:$('gctl').value};
   }
   function gbuild(){return DE.toGcode(paths,params(),gopts());}
   function gtext(r){
     var m=r.minutes,t=m>=60?Math.floor(m/60)+' h '+Math.round(m%60)+' min':m>=1?Math.round(m)+' min':Math.round(m*60)+' s';
-    return r.blocks.toLocaleString()+' blocks, '+(r.bytes>=1e6?(r.bytes/1e6).toFixed(1)+' MB':Math.max(1,Math.round(r.bytes/1e3))+' kB')+', '+r.arcs.toLocaleString()+' arcs, '+r.lifts.toLocaleString()+' lifts. About '+t+' at the machine, counting plunges and a guessed 300 in/min rapid.';
+    return r.blocks.toLocaleString()+' blocks, '+(r.bytes>=1e6?(r.bytes/1e6).toFixed(1)+' MB':Math.max(1,Math.round(r.bytes/1e3))+' kB')+', '+r.arcs.toLocaleString()+' arcs, '+r.lifts.toLocaleString()+' lifts. About '+t+' at the machine, counting plunges and a guessed rapid rate.';
   }
   function obuild(){
     var seq=DE.order(paths,$('grev').checked),NG=24;obins=[];orap=new Path2D();
@@ -946,7 +984,11 @@ if(typeof module!=='undefined')module.exports=DE;
   window.addEventListener('resize',draw);
 
   function say(t){$('status').textContent=t;}
-  function base(){var P=params();return 'drag-'+pattern+(pattern==='tess'?'-'+P.tiling:'')+'-'+P.W+'x'+P.H;}
+  function base(){var P=params(),k=unit==='mm'?MM:1;return 'drag-'+pattern+(pattern==='tess'?'-'+P.tiling:'')+'-'+(+(P.W*k).toFixed(2))+'x'+(+(P.H*k).toFixed(2))+(unit==='mm'?'mm':'');}
+  function scaled(){
+    var P=params(),k=unit==='mm'?MM:1;
+    return {P:Object.assign({},P,{W:P.W*k,H:P.H*k,unit:unit}),paths:k===1?paths:paths.map(function(pl){return pl.map(function(q){return [q[0]*k,q[1]*k];});})};
+  }
   function anchor(name,text,type){
     var u=URL.createObjectURL(new Blob([text],{type:type})),a=document.createElement('a');
     a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);
@@ -957,25 +999,25 @@ if(typeof module!=='undefined')module.exports=DE;
   }
   $('sdxf').addEventListener('click',function(){
     if(!paths.length){say('Nothing to save yet.');return;}
-    var P=params(),text=DE.toDXF(paths,P),n=base();
+    var X=scaled(),text=DE.toDXF(X.paths,X.P),n=base();
     if(dl){dl.save({filename:n+'.zip',data:new Blob([DE.zip([{name:n+'.dxf',data:text}])])}).then(function(){say('Saved '+n+'.zip. The DXF is inside it.');},fail);}
     else{anchor(n+'.dxf',text,'application/dxf');say('Saved '+n+'.dxf. If nothing arrived, use Copy DXF text.');}
   });
   $('ssvg').addEventListener('click',function(){
     if(!paths.length){say('Nothing to save yet.');return;}
-    var text=DE.toSVG(paths,params()),n=base()+'.svg';
+    var X=scaled(),text=DE.toSVG(X.paths,X.P),n=base()+'.svg';
     if(dl){dl.save({filename:n,data:text}).then(function(){say('Saved '+n+'.');},fail);}
     else{anchor(n,text,'image/svg+xml');say('Saved '+n+'. If nothing arrived, this view blocks downloads.');}
   });
   $('cdxf').addEventListener('click',function(){
     if(!paths.length){say('Nothing to copy yet.');return;}
-    var text=DE.toDXF(paths,params());
+    var X=scaled(),text=DE.toDXF(X.paths,X.P);
     try{navigator.clipboard.writeText(text).then(function(){say('DXF text copied. Paste it into a new text file and name it .dxf.');},function(){say('Copy was blocked in this view.');});}
     catch(e){say('Copy was blocked in this view.');}
   });
   $('sgc').addEventListener('click',function(){
     if(!paths.length){$('gstat').textContent='Nothing to save yet.';return;}
-    var r=gbuild(),n='O'+gopts().onum+'-'+base(),g=$('gstat');
+    var r=gbuild(),go=gopts(),n=(go.flavor==='plain'?'':'O'+go.onum+'-')+base(),g=$('gstat');
     if(dl){dl.save({filename:n+'.zip',data:new Blob([DE.zip([{name:n+'.nc',data:r.text}])])}).then(function(){g.textContent='Saved '+n+'.zip with the .nc file inside. '+gtext(r);},function(e){g.textContent=e&&e.code==='declined'?'Save cancelled.':'This view cannot save files. Use Copy G-code.';});}
     else{anchor(n+'.nc',r.text,'text/plain');g.textContent='Saved '+n+'.nc. '+gtext(r);}
   });
@@ -988,6 +1030,9 @@ if(typeof module!=='undefined')module.exports=DE;
   if(window.claude&&typeof window.claude.use==='function'){
     window.claude.use('downloads').then(function(d){if(d){dl=d;$('sdxf').textContent='Save DXF (in a zip)';$('sgc').textContent='Save G-code (in a zip)';}},function(){});
   }
+  $('units').addEventListener('change',function(){setUnit($('units').value);try{localStorage.setItem('dlg-units',unit);}catch(e){}sync();regen();});
+  $('gctl').addEventListener('change',function(){notes();try{localStorage.setItem('dlg-ctl',$('gctl').value);}catch(e){}gsoon();});
+  try{var su=localStorage.getItem('dlg-units'),sc0=localStorage.getItem('dlg-ctl');if(sc0==='plain'||sc0==='fanuc')$('gctl').value=sc0;setUnit(su==='mm'?'mm':'in');}catch(e){setUnit('in');}
   sync();run();
 })();
 </script>
